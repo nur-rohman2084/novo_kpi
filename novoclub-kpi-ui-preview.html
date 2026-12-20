@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVO CLUB Batch 4 — KPI & Performance UI Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* shortcut: static UI preview with hardcoded sample data; replace with Next.js + Supabase when building the live app */
+    :root {
+      --cobalt: #215AA8;
+      --cobalt-dark: #194787;
+      --sky: #63B2ED;
+      --sky-soft: #78BAEA;
+      --mist: #EDF5F7;
+      --cream: #E0EBDB;
+      --lime: #E4FB3B;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --white: #FFFFFF;
+      --hero-grad: linear-gradient(135deg, #63B2ED 0%, #78BAEA 55%, #E0EBDB 100%);
+      --pill-grad: linear-gradient(90deg, #E4FB3B 0%, #EDF5F7 100%);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: var(--mist);
+      color: var(--ink);
+      line-height: 1.5;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Preview Switcher Bar */
+    .preview-bar {
+      position: sticky; top: 0; z-index: 50;
+      background: var(--ink); color: var(--white);
+      padding: 10px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 13px;
+    }
+    .preview-bar .label { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+    .preview-bar .pill-tag {
+      background: var(--lime); color: var(--cobalt);
+      padding: 2px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+    }
+    .preview-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    .preview-tabs button {
+      border: 1px solid rgba(255,255,255,0.2); background: transparent; color: #CBD5E1;
+      padding: 6px 12px; border-radius: 8px; cursor: pointer; font: inherit; font-weight: 600;
+    }
+    .preview-tabs button.active {
+      background: var(--sky); color: var(--ink); border-color: var(--sky);
+    }
+
+    .screen { display: none; }
+    .screen.active { display: block; }
+
+    /* Shared UI Primitives */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 18px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--cobalt); color: var(--white); }
+    .btn-primary:hover { background: var(--cobalt-dark); }
+    .btn-outline { background: var(--white); color: var(--cobalt); border-color: var(--border); }
+    .btn-outline:hover { background: var(--mist); }
+    .badge {
+      display: inline-block; padding: 3px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700;
+    }
+    .badge-lime { background: var(--pill-grad); color: var(--cobalt); }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .badge-blue { background: #DBEAFE; color: #1E40AF; }
+    .badge-amber { background: #FEF3C7; color: #92400E; }
+    .badge-red { background: #FEE2E2; color: #991B1B; }
+
+    .card {
+      background: var(--white); border: 1px solid var(--border);
+      border-radius: 16px; padding: 20px;
+    }
+    .input, select, textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font: inherit; font-size: 14px; background: var(--white);
+    }
+    .input:focus, select:focus, textarea:focus {
+      outline: none; border-color: var(--cobalt); box-shadow: 0 0 0 3px rgba(99,178,237,0.25);
+    }
+
+    /* Screen 1: Auth Split */
+    .auth-wrap {
+      min-height: calc(100vh - 52px);
+      display: grid; grid-template-columns: 1fr 1.1fr;
+    }
+    .auth-hero {
+      background: var(--hero-grad); padding: 48px; position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .auth-hero::after {
+      content: ""; position: absolute; right: -120px; bottom: -120px;
+      width: 420px; height: 420px; border-radius: 50%;
+      border: 48px solid rgba(255,255,255,0.25); pointer-events: none;
+    }
+    .novo-wordmark { font-weight: 800; font-size: 26px; color: var(--cobalt); letter-spacing: -0.5px; }
+    .novo-wordmark span { display: block; font-size: 11px; letter-spacing: 3px; font-weight: 700; }
+    .hero-title { font-size: 38px; font-weight: 800; color: var(--cobalt); line-height: 1.15; margin-top: 24px; }
+    .hero-title em { font-style: italic; }
+    .auth-panel {
+      background: var(--white); padding: 48px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-box { width: 100%; max-width: 440px; }
+    .auth-switch { display: flex; gap: 8px; background: var(--mist); padding: 4px; border-radius: 12px; margin-bottom: 24px; }
+    .auth-switch button {
+      flex: 1; padding: 8px; border: none; border-radius: 8px; background: transparent;
+      font: inherit; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .auth-switch button.active { background: var(--white); color: var(--cobalt); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .form-grid { display: grid; gap: 14px; }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+
+    /* App Shell (Screens 2, 3, 4) */
+    .app-shell { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 52px); }
+    .sidebar {
+      background: var(--white); border-right: 1px solid var(--border);
+      padding: 20px 16px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .nav-item {
+      display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+      padding: 10px 12px; border-radius: 10px; border: none; background: transparent;
+      font: inherit; font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; margin-bottom: 4px;
+    }
+    .nav-item.active { background: var(--mist); color: var(--cobalt); }
+    .main-area { display: flex; flex-direction: column; }
+    .topbar {
+      background: var(--white); border-bottom: 1px solid var(--border);
+      padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .content { padding: 24px 28px; max-width: 1200px; width: 100%; }
+
+    /* Dashboard & Tables */
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .stat-card { border-top: 4px solid var(--cobalt); }
+    .stat-card.sky { border-top-color: var(--sky); }
+    .stat-val { font-size: 28px; font-weight: 800; color: var(--cobalt); margin: 6px 0 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th {
+      text-align: left; padding: 10px 12px; background: var(--mist);
+      color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    td { padding: 12px; border-bottom: 1px solid var(--border); }
+
+    /* Grading Workspace */
+    .staff-strip { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+    .staff-pill {
+      padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border);
+      background: var(--white); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .staff-pill.active { background: var(--cobalt); color: var(--white); border-color: var(--cobalt); }
+    .live-banner {
+      background: linear-gradient(90deg, #EDF5F7 0%, #FFFFFF 100%);
+      border: 1px solid #CBE3F5; border-radius: 16px; padding: 16px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px;
+      margin-bottom: 16px;
+    }
+    .score-input { width: 84px; text-align: center; font-weight: 700; }
+
+    /* Rapor Bars */
+    .trend-bars { display: flex; align-items: flex-end; gap: 14px; height: 140px; padding-top: 16px; }
+    .trend-col { flex: 1; text-align: center; }
+    .trend-bar {
+      background: linear-gradient(180deg, var(--cobalt) 0%, var(--sky) 100%);
+      border-radius: 8px 8px 0 0; margin: 0 auto 6px; width: 42px;
+    }
+
+    /* Dashboard Charts & Subtabs */
+    .charts-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-bottom: 20px; }
+    .stacked-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 12px 0; background: var(--mist); }
+    .hbar-row { display: grid; grid-template-columns: 110px 1fr 48px; align-items: center; gap: 10px; margin-bottom: 10px; font-size: 13px; }
+    .hbar-track { height: 10px; background: var(--mist); border-radius: 999px; overflow: hidden; }
+    .hbar-fill { height: 100%; background: linear-gradient(90deg, var(--cobalt), var(--sky)); border-radius: 999px; }
+    .subtabs { display: flex; gap: 8px; }
+    .subtabs button {
+      padding: 6px 14px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--white); font: inherit; font-size: 13px; font-weight: 600; color: var(--muted); cursor: pointer;
+    }
+    .subtabs button.active { background: var(--cobalt); color: var(--white); border-color: var(--cobalt); }
+
+    @media (max-width: 900px) {
+      .auth-wrap, .app-shell, .stats-grid, .charts-grid { grid-template-columns: 1fr; }
+      .sidebar { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating Preview Controls -->
+  <div class="preview-bar">
+    <div class="label">
+      <span>NOVO CLUB KPI — UI PREVIEW</span>
+      <span class="pill-tag">Static Mockup (No Backend)</span>
+    </div>
+    <div class="preview-tabs">
+      <button class="active" onclick="showScreen('auth', this)">1. Sign Up &amp; Login</button>
+      <button onclick="showScreen('dashboard', this)">2. Dashboard Monitoring</button>
+      <button onclick="showScreen('grading', this)">3. Penilaian 1-Layar</button>
+      <button onclick="showScreen('rapor', this)">4. Rapor &amp; Appraisal</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: SIGN UP & LOGIN -->
+  <section id="screen-auth" class="screen active">
+    <div class="auth-wrap">
+      <div class="auth-hero">
+        <div>
+          <div class="novo-wordmark">NOVO CLUB<span>BY PARAGONCORP</span></div>
+          <h1 class="hero-title">Berani <em>Berinovasi</em>,<br/>Berdampak<br/>Tanpa Batas</h1>
+          <p style="margin-top:16px; color:#1E3A5F; max-width:380px;">
+            Sistem KPI &amp; Performance Appraisal terpadu Batch 4. Input sekali untuk seluruh Region dan Star Team.
+          </p>
+        </div>
+        <div><span class="badge badge-lime">Innovative Leader • Batch 4</span></div>
+      </div>
+
+      <div class="auth-panel">
+        <div class="auth-box">
+          <div class="auth-switch">
+            <button id="tab-signup-btn" class="active" onclick="toggleAuth('signup')">Daftar Awal (Sekali)</button>
+            <button id="tab-login-btn" onclick="toggleAuth('login')">Masuk (Login)</button>
+          </div>
+
+          <div id="auth-signup" class="form-grid">
+            <div>
+              <label>Nama Lengkap</label>
+              <input class="input" type="text" value="Head of Div Event Project" />
+            </div>
+            <div class="form-row-2">
+              <div><label>NOVO-ID</label><input class="input" type="text" value="NOVO4-31001" /></div>
+              <div><label>Email</label><input class="input" type="email" value="hod.event.r5@novoclub.id" /></div>
+            </div>
+            <div>
+              <label>Role / Jabatan (Diingat otomatis saat login berikutnya)</label>
+              <select>
+                <option selected>Head of Division Region</option>
+                <option>HRD Region</option>
+                <option>Head of Region (HoR)</option>
+                <option>Head of Division Star Team</option>
+                <option>HRD Star Team</option>
+                <option>Head of Star Team</option>
+                <option>Staff</option>
+              </select>
+            </div>
+            <div class="form-row-2">
+              <div>
+                <label>Asal Region</label>
+                <select>
+                  <option selected>Region 5 (Jabar &amp; Jateng)</option>
+                  <option>Star Team (Pusat)</option>
+                  <option>Region 1 – 4</option>
+                </select>
+              </div>
+              <div>
+                <label>Divisi</label>
+                <select>
+                  <option selected>Event Project</option>
+                  <option>HRD</option>
+                  <option>Media Sosial</option>
+                  <option>Partnership</option>
+                  <option>Project Management</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-primary" onclick="showScreen('grading', document.querySelectorAll('.preview-tabs button')[2])">
+              Daftar &amp; Simpan Peran
+            </button>
+          </div>
+
+          <div id="auth-login" class="form-grid" style="display:none;">
+            <p style="font-size:13px; color:var(--muted);">
+              Sistem langsung mengenali peran yang sudah didaftarkan tanpa perlu memilih ulang.
+            </p>
+            <div><label>Email / NOVO-ID</label><input class="input" type="text" value="hod.event.r5@novoclub.id" /></div>
+            <div><label>Password</label><input class="input" type="password" value="••••••••" /></div>
+            <button class="btn btn-primary" onclick="showScreen('dashboard', document.querySelectorAll('.preview-tabs button')[1])">
+              Masuk ke Workspace
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DASHBOARD MONITORING -->
+  <section id="screen-dashboard" class="screen">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="novo-wordmark" style="margin-bottom:24px;">NOVO CLUB<span>BY PARAGONCORP</span></div>
+          <button class="nav-item active">Dashboard Monitoring</button>
+          <button class="nav-item" onclick="showScreen('grading', document.querySelectorAll('.preview-tabs button')[2])">Penilaian KPI Bulanan</button>
+          <button class="nav-item" onclick="showScreen('rapor', document.querySelectorAll('.preview-tabs button')[3])">Rapor &amp; Appraisal</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Batch 4 • Terintegrasi Pusat</div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <h2 style="font-size:18px;">Monitoring Kepatuhan &amp; Skor</h2>
+            <span class="badge badge-lime">Periode: Desember 2026</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <select style="width:auto; padding:6px 12px;" onchange="toggleDashboardRole(this.value)">
+              <option value="region">View: HRD / HoR Region 5</option>
+              <option value="national">View: HRD / Head of Star Team (Nasional)</option>
+            </select>
+          </div>
+        </header>
+
+        <div class="content">
+          <div class="stats-grid">
+            <div class="card stat-card"><small style="color:var(--muted);">Kepatuhan Submit</small><div class="stat-val" id="dash-submit">3 / 4 Divisi</div><small>Deadline 31 Des 2026</small></div>
+            <div class="card stat-card sky"><small style="color:var(--muted);">Rata-rata Skor</small><div class="stat-val">84.5%</div><small>Predikat A (Sangat Baik)</small></div>
+            <div class="card stat-card"><small style="color:var(--muted);">Total Staf Dinilai</small><div class="stat-val" id="dash-staff">16 Staf</div><small>Tanpa double entry GForm</small></div>
+            <div class="card stat-card sky"><small style="color:var(--muted);">Distribusi Predikat</small><div class="stat-val" style="font-size:20px; padding-top:6px;">A:12 · B:4 · C:0</div><small>Update real-time</small></div>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3>Grafik Tren Skor Bulanan</h3>
+                <small style="color:var(--muted);">Rata-rata Tim (Agu–Des 2026)</small>
+              </div>
+              <div class="trend-bars">
+                <div class="trend-col"><div class="trend-bar" style="height:76%;"></div><small>Agu<br/><strong>76%</strong></small></div>
+                <div class="trend-col"><div class="trend-bar" style="height:79%;"></div><small>Sep<br/><strong>79%</strong></small></div>
+                <div class="trend-col"><div class="trend-bar" style="height:81%;"></div><small>Okt<br/><strong>81%</strong></small></div>
+                <div class="trend-col"><div class="trend-bar" style="height:83%;"></div><small>Nov<br/><strong>83%</strong></small></div>
+                <div class="trend-col"><div class="trend-bar" style="height:85%; background:linear-gradient(180deg, var(--cobalt) 0%, var(--lime) 140%);"></div><small>Des<br/><strong>84.5%</strong></small></div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Performa per Divisi &amp; Sebaran Predikat</h3>
+              <div style="margin-top:12px;">
+                <div class="hbar-row"><span>Event Project</span><div class="hbar-track"><div class="hbar-fill" style="width:86.5%;"></div></div><strong>86.5%</strong></div>
+                <div class="hbar-row"><span>HRD Region 5</span><div class="hbar-track"><div class="hbar-fill" style="width:83.8%;"></div></div><strong>83.8%</strong></div>
+                <div class="hbar-row"><span>Partnership</span><div class="hbar-track"><div class="hbar-fill" style="width:81.5%;"></div></div><strong>81.5%</strong></div>
+                <div class="hbar-row"><span>Media Sosial</span><div class="hbar-track"><div class="hbar-fill" style="width:68%; background:#F59E0B;"></div></div><strong>68.0%</strong></div>
+              </div>
+              <div class="stacked-bar" title="Distribusi Predikat A/B/C/D">
+                <div style="width:70%; background:#16A34A;"></div>
+                <div style="width:20%; background:#3B82F6;"></div>
+                <div style="width:10%; background:#F59E0B;"></div>
+              </div>
+              <small style="color:var(--muted);">Sebaran Staf: <strong style="color:#166534;">A (70%)</strong> · <strong style="color:#1E40AF;">B (20%)</strong> · <strong style="color:#92400E;">C / Perlu Coaching (10%)</strong></small>
+            </div>
+          </div>
+
+          <div class="card">
+            <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; margin-bottom:14px;">
+              <div>
+                <h3 id="dash-table-title" style="margin-bottom:8px;">Status Divisi — Region 5 (Jawa Barat &amp; Jawa Tengah)</h3>
+                <div class="subtabs">
+                  <button id="dtab-div-btn" class="active" onclick="toggleDashTab('div')">Ringkasan Per Divisi</button>
+                  <button id="dtab-staff-btn" onclick="toggleDashTab('staff')">Monitoring Semua Staf (Drill-Down)</button>
+                </div>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button id="btn-early-warn" class="btn btn-outline" style="display:none;" onclick="filterLowPerformers(this)">Filter: Perlu Perhatian (&lt; 61%)</button>
+                <button class="btn btn-outline">Export Rekap Excel</button>
+              </div>
+            </div>
+
+            <table id="dash-table-div">
+              <thead>
+                <tr><th>Unit / Divisi</th><th>PIC (Head of Div)</th><th>Staf</th><th>Rata-rata Skor</th><th>Status</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Event Project</strong></td><td>Head of Div R5</td><td>4/4</td><td>86.5% (A)</td><td><span class="badge badge-blue">Submitted</span></td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;">Verifikasi</button></td></tr>
+                <tr><td><strong>HRD Region 5</strong></td><td>PIC HRD R5</td><td>5/5</td><td>83.8% (A)</td><td><span class="badge badge-green">Verified Region</span></td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;">Detail</button></td></tr>
+                <tr><td><strong>Media Sosial</strong></td><td>PIC Medsos R5</td><td>2/4</td><td>68.0% (B)</td><td><span class="badge badge-amber">Draft</span></td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;">Remind</button></td></tr>
+                <tr><td><strong>Partnership</strong></td><td>PIC Partner R5</td><td>3/3</td><td>81.5% (A)</td><td><span class="badge badge-blue">Submitted</span></td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;">Verifikasi</button></td></tr>
+              </tbody>
+            </table>
+
+            <table id="dash-table-staff" style="display:none;">
+              <thead>
+                <tr><th>Nama Staf</th><th>Divisi &amp; Region</th><th>Core</th><th>Division</th><th>Skor Final</th><th>Catatan Kendala (HR View)</th><th>Aksi</th></tr>
+              </thead>
+              <tbody>
+                <tr data-score="86.5"><td><strong>Hazel Farel Akmal</strong><br/><small style="color:var(--muted);">NOVO4-31890</small></td><td>Event Project • R5 Jateng</td><td>88%</td><td>85%</td><td><span class="badge badge-green">86.5% (A)</span></td><td>On-track, siap kandidat PPH</td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="showScreen('rapor', document.querySelectorAll('.preview-tabs button')[3])">Rapor</button></td></tr>
+                <tr data-score="84.0"><td><strong>Zidna</strong><br/><small style="color:var(--muted);">NOVO4-31891</small></td><td>Event Project • R5 Jabar</td><td>85%</td><td>83%</td><td><span class="badge badge-green">84.0% (A)</span></td><td>Eksekusi TM &amp; rundown rapi</td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="showScreen('rapor', document.querySelectorAll('.preview-tabs button')[3])">Rapor</button></td></tr>
+                <tr data-score="76.0"><td><strong>Wisnu</strong><br/><small style="color:var(--muted);">NOVO4-31892</small></td><td>Event Project • R5 Jateng</td><td>78%</td><td>74%</td><td><span class="badge badge-blue">76.0% (B)</span></td><td>Perlu percepat laporan pasca-event</td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="showScreen('rapor', document.querySelectorAll('.preview-tabs button')[3])">Rapor</button></td></tr>
+                <tr data-score="58.0"><td><strong>Raka (Sampel Medsos)</strong><br/><small style="color:var(--muted);">NOVO4-31904</small></td><td>Media Sosial • R5 Jabar</td><td>60%</td><td>56%</td><td><span class="badge badge-red">58.0% (C)</span></td><td>2x absen weekly meeting — perlu coaching HR</td><td><button class="btn btn-outline" style="padding:4px 10px; font-size:12px;" onclick="showScreen('rapor', document.querySelectorAll('.preview-tabs button')[3])">Rapor</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: PENILAIAN 1-LAYAR (HEAD OF DIVISION) -->
+  <section id="screen-grading" class="screen">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="novo-wordmark" style="margin-bottom:24px;">NOVO CLUB<span>BY PARAGONCORP</span></div>
+          <button class="nav-item" onclick="showScreen('dashboard', document.querySelectorAll('.preview-tabs button')[1])">Dashboard Monitoring</button>
+          <button class="nav-item active">Penilaian KPI Bulanan</button>
+          <button class="nav-item" onclick="showScreen('rapor', document.querySelectorAll('.preview-tabs button')[3])">Rapor &amp; Appraisal</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Event Project • Region 5</div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <h2 style="font-size:18px;">Penilaian KPI Bulanan — Event Project (R5)</h2>
+            <span class="badge badge-amber">Draft • Auto-saved</span>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button class="btn btn-outline">+ Kelola Daftar Staf (1 Periode)</button>
+            <button class="btn btn-primary">Submit KPI Bulan Ini</button>
+          </div>
+        </header>
+
+        <div class="content">
+          <div style="font-size:13px; color:var(--muted); font-weight:600;">
+            Daftar Staf Tersimpan (Setup sekali di awal batch — tinggal klik nama untuk menilai):
+          </div>
+          <div class="staff-strip">
+            <button class="staff-pill active" onclick="selectStaff('Hazel Farel Akmal', 'NOVO4-31890', 'Region 5 (Jawa Tengah)', this)">✓ Hazel Farel Akmal</button>
+            <button class="staff-pill" onclick="selectStaff('Zidna', 'NOVO4-31891', 'Region 5 (Jawa Barat)', this)">✓ Zidna</button>
+            <button class="staff-pill" onclick="selectStaff('Wisnu', 'NOVO4-31892', 'Region 5 (Jawa Tengah)', this)">✓ Wisnu</button>
+            <button class="staff-pill" onclick="selectStaff('Nayla', 'NOVO4-31893', 'Region 5 (Jawa Barat)', this)">Nayla (Belum diisi)</button>
+          </div>
+
+          <div class="live-banner">
+            <div>
+              <strong id="staff-name" style="font-size:17px;">Hazel Farel Akmal</strong>
+              <div id="staff-meta" style="font-size:13px; color:var(--muted);">NOVO4-31890 • Staff Event Project • Region 5 (Jawa Tengah)</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px;">
+              <div><small style="color:var(--muted);">Core (17)</small><div style="font-weight:800;">88.0%</div></div>
+              <div><small style="color:var(--muted);">Division (15)</small><div style="font-weight:800;">85.0%</div></div>
+              <div><small style="color:var(--muted);">Skor Final</small><div style="font-weight:800; color:var(--cobalt); font-size:20px;">86.5%</div></div>
+              <span class="badge badge-lime" style="font-size:14px; padding:6px 14px;">Predikat A</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:12px;">B. Division Indicator — Event Project (Total Bobot: 100%)</h3>
+            <table>
+              <thead>
+                <tr><th>Kompetensi</th><th>Butir Indikator</th><th>Target</th><th>Bobot</th><th>Capaian (%)</th><th>Skor</th></tr>
+              </thead>
+              <tbody>
+                <tr><td><strong>Planning</strong></td><td>Merancang konsep acara dan alur rundown detail</td><td>100%</td><td>7%</td><td><input class="input score-input" type="number" value="90" /></td><td>6.3%</td></tr>
+                <tr><td>Planning</td><td>Menyusun teks MC dan kebutuhan teknis/perlengkapan sebelum hari-H</td><td>100%</td><td>7%</td><td><input class="input score-input" type="number" value="85" /></td><td>6.0%</td></tr>
+                <tr><td>Planning</td><td>Menyusun timeline, persiapan pra-acara dan pembagian peran</td><td>100%</td><td>6%</td><td><input class="input score-input" type="number" value="80" /></td><td>4.8%</td></tr>
+                <tr><td><strong>Execution</strong></td><td>Melaksanakan Technical Meeting (TM), briefing panitia, dan gladi resik</td><td>100%</td><td>7%</td><td><input class="input score-input" type="number" value="90" /></td><td>6.3%</td></tr>
+                <tr><td>Execution</td><td>Mengawal jalannya acara agar sesuai rundown dan tepat waktu</td><td>100%</td><td>7%</td><td><input class="input score-input" type="number" value="85" /></td><td>6.0%</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: RAPOR & APPRAISAL -->
+  <section id="screen-rapor" class="screen">
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <div class="novo-wordmark" style="margin-bottom:24px;">NOVO CLUB<span>BY PARAGONCORP</span></div>
+          <button class="nav-item" onclick="showScreen('dashboard', document.querySelectorAll('.preview-tabs button')[1])">Dashboard Monitoring</button>
+          <button class="nav-item" onclick="showScreen('grading', document.querySelectorAll('.preview-tabs button')[2])">Penilaian KPI Bulanan</button>
+          <button class="nav-item active">Rapor &amp; Appraisal</button>
+        </div>
+        <div style="font-size:12px; color:var(--muted);">Arsip Otomatis 1 Periode</div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div style="display:flex; align-items:center; gap:12px;">
+            <h2 style="font-size:18px;">Rapor Individu &amp; Performance Appraisal</h2>
+            <span class="badge badge-green">Predikat A • Sangat Baik</span>
+          </div>
+          <button class="btn btn-primary">Download Rapor (PDF)</button>
+        </header>
+
+        <div class="content" style="display:grid; gap:16px;">
+          <div class="card">
+            <h3>Tren Skor KPI Bulanan — Hazel Farel Akmal (NOVO4-31890)</h3>
+            <div class="trend-bars">
+              <div class="trend-col"><div class="trend-bar" style="height:78%;"></div><small>Agu (78%)</small></div>
+              <div class="trend-col"><div class="trend-bar" style="height:82%;"></div><small>Sep (82%)</small></div>
+              <div class="trend-col"><div class="trend-bar" style="height:80%;"></div><small>Okt (80%)</small></div>
+              <div class="trend-col"><div class="trend-bar" style="height:85%;"></div><small>Nov (85%)</small></div>
+              <div class="trend-col"><div class="trend-bar" style="height:87%;"></div><small>Des (86.5%)</small></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="margin-bottom:12px;">B. Individual &amp; Division Feedback (Pengganti GForm 6-Bulanan)</h3>
+            <div class="form-grid">
+              <div><label>1. Apa kendala atau tantangan terbesar yang dihadapi?</label><textarea rows="2">Koordinasi timeline teknis lintas divisi saat event hybrid.</textarea></div>
+              <div><label>2. Aspek apa yang masih perlu ditingkatkan untuk periode berikutnya?</label><textarea rows="2">Pembuatan checklist gladi resik H-3 agar briefing lebih singkat.</textarea></div>
+              <div><label>3. Dukungan/pelatihan apa yang dibutuhkan dari HR atau Regional Coordinator?</label><textarea rows="2">Template SOP rundown nasional dan sesi mentoring manajemen vendor.</textarea></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    function showScreen(id, btn) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById('screen-' + id).classList.add('active');
+      document.querySelectorAll('.preview-tabs button').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+    function toggleAuth(mode) {
+      document.getElementById('auth-signup').style.display = mode === 'signup' ? 'grid' : 'none';
+      document.getElementById('auth-login').style.display = mode === 'login' ? 'grid' : 'none';
+      document.getElementById('tab-signup-btn').classList.toggle('active', mode === 'signup');
+      document.getElementById('tab-login-btn').classList.toggle('active', mode === 'login');
+    }
+    function selectStaff(name, id, region, btn) {
+      document.getElementById('staff-name').textContent = name;
+      document.getElementById('staff-meta').textContent = id + ' • Staff Event Project • ' + region;
+      document.querySelectorAll('.staff-pill').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+    }
+    function toggleDashboardRole(role) {
+      const isNat = role === 'national';
+      document.getElementById('dash-submit').textContent = isNat ? '18 / 24 Divisi' : '3 / 4 Divisi';
+      document.getElementById('dash-staff').textContent = isNat ? '96 Staf' : '16 Staf';
+      document.getElementById('dash-table-title').textContent = isNat
+        ? 'Status Lintas Region — Nasional (Star Team View)'
+        : 'Status Divisi — Region 5 (Jawa Barat & Jawa Tengah)';
+    }
+    function toggleDashTab(tab) {
+      const isStaff = tab === 'staff';
+      document.getElementById('dash-table-div').style.display = isStaff ? 'none' : 'table';
+      document.getElementById('dash-table-staff').style.display = isStaff ? 'table' : 'none';
+      document.getElementById('btn-early-warn').style.display = isStaff ? 'inline-flex' : 'none';
+      document.getElementById('dtab-div-btn').classList.toggle('active', !isStaff);
+      document.getElementById('dtab-staff-btn').classList.toggle('active', isStaff);
+    }
+    let onlyLow = false;
+    function filterLowPerformers(btn) {
+      onlyLow = !onlyLow;
+      btn.style.background = onlyLow ? '#FEE2E2' : 'var(--white)';
+      btn.style.color = onlyLow ? '#991B1B' : 'var(--cobalt)';
+      document.querySelectorAll('#dash-table-staff tbody tr').forEach(tr => {
+        tr.style.display = (!onlyLow || parseFloat(tr.dataset.score) < 61) ? '' : 'none';
+      });
+    }
+  </script>
+</body>
+</html>

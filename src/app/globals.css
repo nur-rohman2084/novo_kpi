@@ -1,0 +1,87 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Carbona";
+  src: url("/fonts/CarbonaTest-Regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Carbona";
+  src: url("/fonts/CarbonaTest-SemiBold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Carbona";
+  src: url("/fonts/CarbonaTest-BoldSlanted.otf") format("opentype");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  --font-jakarta: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --novo-cobalt: #215AA8;
+  --novo-cobalt-hover: #194787;
+  --novo-sky: #63B2ED;
+  --novo-sky-soft: #78BAEA;
+  --novo-mist: #EDF5F7;
+  --novo-cream: #E0EBDB;
+  --novo-lime: #E4FB3B;
+  --surface-white: #FFFFFF;
+  --ink-primary: #0F172A;
+  --ink-muted: #64748B;
+  --novo-border: #E2E8F0;
+
+  --grad-novo-hero: linear-gradient(135deg, #63B2ED 0%, #78BAEA 55%, #E0EBDB 100%);
+  --grad-novo-pill: linear-gradient(90deg, #E4FB3B 0%, #EDF5F7 100%);
+}
+
+@theme inline {
+  --font-sans: var(--font-jakarta), "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Carbona", var(--font-jakarta), sans-serif;
+  --color-cobalt: #215AA8;
+  --color-cobalt-hover: #194787;
+  --color-sky-novo: #63B2ED;
+  --color-sky-soft: #78BAEA;
+  --color-mist: #EDF5F7;
+  --color-cream: #E0EBDB;
+  --color-lime-novo: #E4FB3B;
+}
+
+body {
+  background-color: var(--novo-mist);
+  color: var(--ink-primary);
+  font-family: var(--font-jakarta), "Inter", system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: "Carbona", var(--font-jakarta), sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.bg-novo-hero {
+  background: var(--grad-novo-hero);
+}
+
+.bg-novo-pill {
+  background: var(--grad-novo-pill);
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #FFFFFF !important;
+  }
+}
