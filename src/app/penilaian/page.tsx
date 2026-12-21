@@ -56,13 +56,34 @@ export default function PenilaianKpiPage() {
   } = useApp();
 
   const targetRegionId = activeRole?.region_id ?? "r5";
-  const targetDivisionId = activeRole?.division_id ?? "d-ep";
+  const isHor = activeRole?.role_type === "HOR";
+  const isHrdRegion = activeRole?.role_type === "HRD_REGION";
+  const targetDivisionId = isHor
+    ? "d-bph"
+    : isHrdRegion
+    ? "d-hr"
+    : activeRole?.division_id ?? "d-ep";
 
   const regionObj = regions.find((r) => r.id === targetRegionId);
   const divisionObj = divisions.find((d) => d.id === targetDivisionId);
 
-  // Staff list saved for this division + region
+  // Evaluatees saved for this role + region:
+  // - HOR grades: HODs (HEAD_DIV_REGION), HRD_REGION, BPH Staff (Secretary & Treasurer), & PIC Kota
+  // - HRD_REGION grades: HR Staff (STAFF in d-hr)
+  // - HEAD_DIV_REGION grades: Staff in their own division & region
   const divisionStaff = useMemo(() => {
+    if (isHor) {
+      return users.filter((u) =>
+        u.roles.some(
+          (r) =>
+            r.region_id === targetRegionId &&
+            (r.role_type === "HEAD_DIV_REGION" ||
+              r.role_type === "HRD_REGION" ||
+              (r.role_type === "STAFF" &&
+                (r.division_id === "d-bph" || r.division_id === "d-pic")))
+        )
+      );
+    }
     return users.filter((u) =>
       u.roles.some(
         (r) =>
@@ -71,7 +92,7 @@ export default function PenilaianKpiPage() {
           r.division_id === targetDivisionId
       )
     );
-  }, [users, targetRegionId, targetDivisionId]);
+  }, [users, isHor, targetRegionId, targetDivisionId]);
 
   const [selectedStaffId, setSelectedStaffId] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"CORE" | "DIVISION">("CORE");
@@ -338,7 +359,11 @@ export default function PenilaianKpiPage() {
         <Card className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
             <p className="text-xs font-bold text-[#0F172A]">
-              Pilih Staf (Tersimpan 1 Periode Batch 4):
+              {isHor
+                ? "Pilih Bawahan Langsung HoR (HOD, HRD, Secretary, Treasurer & PIC):"
+                : isHrdRegion
+                ? "Pilih Staf Divisi HR (Tersimpan 1 Periode Batch 4):"
+                : "Pilih Staf (Tersimpan 1 Periode Batch 4):"}
             </p>
             <span className="text-xs font-bold text-[#215AA8] tabular-nums">
               Progress: {filledStaffCount} / {divisionStaff.length} terisi

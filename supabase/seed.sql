@@ -2,23 +2,29 @@
 -- NovoClub Batch 4 — Seed Data (Pilot Region 5 - Event Project & Multi-Region)
 -- ============================================================================
 
--- 1. Regions
+-- 1. Regions (10 Regions)
 INSERT INTO regions (id, code, name) VALUES
-  ('11111111-1111-1111-1111-111111111101', 'R1', 'Region 1 (Sumatera)'),
-  ('11111111-1111-1111-1111-111111111102', 'R2', 'Region 2 (Jabodetabek & Banten)'),
-  ('11111111-1111-1111-1111-111111111103', 'R3', 'Region 3 (Jawa Timur & Bali)'),
-  ('11111111-1111-1111-1111-111111111104', 'R4', 'Region 4 (Kalimantan & Sulawesi)'),
-  ('11111111-1111-1111-1111-111111111105', 'R5', 'Region 5 (Jawa Barat & Jawa Tengah)')
-ON CONFLICT (code) DO NOTHING;
+  ('11111111-1111-1111-1111-111111111101', 'R1', 'Region 1 (Jakarta)'),
+  ('11111111-1111-1111-1111-111111111102', 'R2', 'Region 2 (Bodetabek & Banten)'),
+  ('11111111-1111-1111-1111-111111111103', 'R3', 'Region 3 (Jawa Barat)'),
+  ('11111111-1111-1111-1111-111111111104', 'R4', 'Region 4 (Yogyakarta & Magelang)'),
+  ('11111111-1111-1111-1111-111111111105', 'R5', 'Region 5 (Jawa Tengah)'),
+  ('11111111-1111-1111-1111-111111111106', 'R6', 'Region 6 (Jawa Timur)'),
+  ('11111111-1111-1111-1111-111111111107', 'R7', 'Region 7 (Sumatera Atas)'),
+  ('11111111-1111-1111-1111-111111111108', 'R8', 'Region 8 (Sumatera Barat)'),
+  ('11111111-1111-1111-1111-111111111109', 'R9', 'Region 9 (Bali Nusra)'),
+  ('11111111-1111-1111-1111-111111111110', 'R10', 'Region 10 (Kalimantan, Sulawesi, Maluku, Papua)')
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 -- 2. Divisions
 INSERT INTO divisions (id, code, name) VALUES
-  ('22222222-2222-2222-2222-222222222201', 'EVENT_PROJECT', 'Event Project'),
-  ('22222222-2222-2222-2222-222222222202', 'HRD', 'HRD'),
-  ('22222222-2222-2222-2222-222222222203', 'MEDIA_SOSIAL', 'Media Sosial'),
-  ('22222222-2222-2222-2222-222222222204', 'PARTNERSHIP', 'Partnership'),
-  ('22222222-2222-2222-2222-222222222205', 'PROJECT_MGMT', 'Project Management')
-ON CONFLICT (code) DO NOTHING;
+  ('22222222-2222-2222-2222-222222222200', 'BPH', 'BPH (Badan Pengurus Harian)'),
+  ('22222222-2222-2222-2222-222222222201', 'EP', 'Event Project (EP)'),
+  ('22222222-2222-2222-2222-222222222202', 'HR', 'Human Resources (HR)'),
+  ('22222222-2222-2222-2222-222222222203', 'SM', 'Social Media (SM)'),
+  ('22222222-2222-2222-2222-222222222204', 'PR', 'Public Relations (PR)'),
+  ('22222222-2222-2222-2222-222222222205', 'PIC', 'PIC Kota')
+ON CONFLICT (code) DO UPDATE SET name = EXCLUDED.name;
 
 -- 3. Evaluation Periods (Agustus - Desember 2026 + Appraisal 6-Bulanan)
 INSERT INTO evaluation_periods (id, name, type, month_index, start_date, due_date, status) VALUES

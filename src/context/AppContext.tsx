@@ -30,7 +30,7 @@ import { calculateWeightedScore, validateIndicatorWeights } from "@/lib/kpi-engi
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/client";
 
-const STORAGE_KEY = "novoclub_kpi_b4_state_v1";
+const STORAGE_KEY = "novoclub_kpi_b4_state_v2";
 
 interface PersistedState {
   currentUserId: string | null;
@@ -221,7 +221,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = useCallback(async (): Promise<{ ok: boolean; error?: string }> => {
     if (!supabaseEnabled) {
       // Fallback: sign in as Pilot Head of Division Event Project R5
-      loginDemoUser("u-hod-ep5");
+      loginDemoUser("u-r5-17");
       return { ok: true };
     }
     try {

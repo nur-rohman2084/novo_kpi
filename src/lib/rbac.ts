@@ -36,10 +36,15 @@ export function getNavItemsForRole(roleType: RoleType): NavItem[] {
       ];
     case "HEAD_STAR":
     case "HEAD_DIV_STAR":
+      return [
+        { label: "Dashboard Monitoring", href: "/dashboard", icon: "dashboard" },
+        { label: "Rapor & Appraisal", href: "/rapor", icon: "report" },
+      ];
     case "HOR":
     case "HRD_REGION":
       return [
         { label: "Dashboard Monitoring", href: "/dashboard", icon: "dashboard" },
+        { label: "Penilaian KPI Bawahan", href: "/penilaian", icon: "grading" },
         { label: "Rapor & Appraisal", href: "/rapor", icon: "report" },
       ];
     case "HEAD_DIV_REGION":
@@ -77,7 +82,7 @@ export function canVerifyOrRequestRevision(roleType: RoleType): boolean {
 }
 
 export function canGradeDivision(roleType: RoleType): boolean {
-  return roleType === "HEAD_DIV_REGION";
+  return roleType === "HEAD_DIV_REGION" || roleType === "HOR" || roleType === "HRD_REGION";
 }
 
 export function canLockOrReopenPeriod(roleType: RoleType): boolean {

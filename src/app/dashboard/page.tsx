@@ -157,10 +157,10 @@ export default function MonitoringDashboardPage() {
     const combos: { regionId: string; divisionId: string }[] = [];
     const targetRegions = scopedRegionId
       ? regions.filter((r) => r.id === scopedRegionId)
-      : regions.filter((r) => r.id === "r5" || r.id === "r2"); // Active pilot regions
+      : regions.filter((r) => r.id === "r5"); // Pilot Region 5 active first
     const targetDivisions = scopedDivisionId
       ? divisions.filter((d) => d.id === scopedDivisionId)
-      : divisions.filter((d) => d.id !== "d-pm");
+      : divisions;
 
     for (const r of targetRegions) {
       for (const d of targetDivisions) {
@@ -370,11 +370,15 @@ export default function MonitoringDashboardPage() {
             </select>
           </div>
 
-          {activeRole?.role_type === "HEAD_DIV_REGION" && (
+          {(activeRole?.role_type === "HEAD_DIV_REGION" ||
+            activeRole?.role_type === "HOR" ||
+            activeRole?.role_type === "HRD_REGION") && (
             <Link href="/penilaian">
               <Button size="sm">
                 <ClipboardCheck className="h-4 w-4" />
-                Buka Workspace Penilaian 1-Layar
+                {activeRole.role_type === "HEAD_DIV_REGION"
+                  ? "Buka Workspace Penilaian 1-Layar"
+                  : "Buka Penilaian KPI Bawahan"}
               </Button>
             </Link>
           )}

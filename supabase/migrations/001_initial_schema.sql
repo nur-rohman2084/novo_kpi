@@ -444,9 +444,11 @@ CREATE POLICY "scores_write_head_div" ON kpi_scores FOR ALL TO authenticated
       JOIN user_roles ur ON ur.user_id = current_app_user_id()
       WHERE ks.id = kpi_scores.submission_id
         AND ks.status IN ('OPEN', 'DRAFT', 'REVISION_NEEDED')
-        AND ur.role_type = 'HEAD_DIV_REGION'
-        AND ur.region_id = ks.region_id
-        AND ur.division_id = ks.division_id
+        AND (
+          (ur.role_type = 'HEAD_DIV_REGION' AND ur.region_id = ks.region_id AND ur.division_id = ks.division_id)
+          OR (ur.role_type = 'HOR' AND ur.region_id = ks.region_id)
+          OR (ur.role_type = 'HRD_REGION' AND ur.region_id = ks.region_id AND ur.division_id = ks.division_id)
+        )
     )
   )
   WITH CHECK (
@@ -455,9 +457,11 @@ CREATE POLICY "scores_write_head_div" ON kpi_scores FOR ALL TO authenticated
       JOIN user_roles ur ON ur.user_id = current_app_user_id()
       WHERE ks.id = kpi_scores.submission_id
         AND ks.status IN ('OPEN', 'DRAFT', 'REVISION_NEEDED')
-        AND ur.role_type = 'HEAD_DIV_REGION'
-        AND ur.region_id = ks.region_id
-        AND ur.division_id = ks.division_id
+        AND (
+          (ur.role_type = 'HEAD_DIV_REGION' AND ur.region_id = ks.region_id AND ur.division_id = ks.division_id)
+          OR (ur.role_type = 'HOR' AND ur.region_id = ks.region_id)
+          OR (ur.role_type = 'HRD_REGION' AND ur.region_id = ks.region_id AND ur.division_id = ks.division_id)
+        )
     )
   );
 

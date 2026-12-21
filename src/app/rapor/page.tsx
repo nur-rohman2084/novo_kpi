@@ -51,9 +51,17 @@ function RaporContent() {
     return users.filter((u) =>
       u.roles.some(
         (r) =>
-          r.role_type === "STAFF" &&
+          (r.role_type === "STAFF" ||
+            ((activeRole.role_type === "HOR" ||
+              activeRole.role_type === "HRD_REGION" ||
+              activeRole.role_type === "HRD_STAR" ||
+              activeRole.role_type === "HEAD_STAR") &&
+              (r.role_type === "HEAD_DIV_REGION" || r.role_type === "HRD_REGION"))) &&
           (!activeRole.region_id || r.region_id === activeRole.region_id) &&
-          (!activeRole.division_id || r.division_id === activeRole.division_id)
+          (!activeRole.division_id ||
+            activeRole.role_type === "HOR" ||
+            activeRole.role_type === "HRD_REGION" ||
+            r.division_id === activeRole.division_id)
       )
     );
   }, [activeRole, currentUser, users]);

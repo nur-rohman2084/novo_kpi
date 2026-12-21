@@ -34,7 +34,7 @@ export default function AuthLandingPage() {
   const router = useRouter();
 
   const [tab, setTab] = useState<"login" | "signup">("login");
-  const [email, setEmail] = useState("bima.event5@novoclub.id");
+  const [email, setEmail] = useState("nurrhmn2084@gmail.com");
   const [error, setError] = useState<string | null>(null);
 
   // Sign Up 1x state
@@ -255,25 +255,36 @@ export default function AuthLandingPage() {
                   Uji Coba Cepat — Pilih Akun Pilot Batch 4:
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {users.slice(0, 6).map((u) => {
-                    const primary = u.roles[0];
-                    return (
-                      <button
-                        key={u.id}
-                        type="button"
-                        onClick={() => loginDemoUser(u.id)}
-                        className="flex flex-col items-start rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-left hover:border-[#215AA8] hover:bg-[#EDF5F7]/40 transition-colors cursor-pointer"
-                      >
-                        <span className="text-xs font-bold text-[#0F172A] truncate w-full">
-                          {u.name}
-                        </span>
-                        <span className="text-[11px] font-semibold text-[#215AA8]">
-                          {ROLE_LABELS[primary.role_type]}
-                          {u.roles.length > 1 ? ` (+${u.roles.length - 1})` : ""}
-                        </span>
-                      </button>
-                    );
-                  })}
+                  {users
+                    .filter((u) =>
+                      [
+                        "u-r5-1",
+                        "u-r5-13",
+                        "u-r5-17",
+                        "u-r5-6",
+                        "u-r5-18",
+                        "u-hrd-star",
+                      ].includes(u.id)
+                    )
+                    .map((u) => {
+                      const primary = u.roles[0];
+                      return (
+                        <button
+                          key={u.id}
+                          type="button"
+                          onClick={() => loginDemoUser(u.id)}
+                          className="flex flex-col items-start rounded-xl border border-[#E2E8F0] bg-white px-3 py-2 text-left hover:border-[#215AA8] hover:bg-[#EDF5F7]/40 transition-colors cursor-pointer"
+                        >
+                          <span className="text-xs font-bold text-[#0F172A] truncate w-full">
+                            {u.name}
+                          </span>
+                          <span className="text-[11px] font-semibold text-[#215AA8]">
+                            {ROLE_LABELS[primary.role_type]}
+                            {u.roles.length > 1 ? ` (+${u.roles.length - 1})` : ""}
+                          </span>
+                        </button>
+                      );
+                    })}
                 </div>
               </div>
             </div>
